@@ -1,0 +1,49 @@
+cat > proto/raft.proto << 'EOF'
+syntax = "proto3";
+package raftkv;
+
+service Raft {
+    rpc RequestVote (RequestVoteReq) returns (RequestVoteResp);
+    rpc AppendEntries (AppendEntriesReq) returns (AppendEntriesResp);
+    rpc InstallSnapshot (InstallSnapshotReq) returns (InstallSnapshotResp);
+    rpc Put (PutRequest) returns (PutResponse);
+    rpc Get (GetRequest) returns (GetResponse);
+}
+
+message LogEntry {
+    uint64 term = 1;
+    string command = 2;
+}
+
+message RequestVoteReq {
+    uint64 term = 1;
+    string candidate_id = 2;
+    uint64 last_log_index = 3;
+    uint64 last_log_term = 4;
+}
+message RequestVoteResp { bool vote_granted = 1; uint64 term = 2; }
+
+message AppendEntriesReq {
+    uint64 term = 1;
+    string leader_id = 2;
+    uint64 prev_log_index = 3;
+    uint64 prev_log_term = 4;
+    repeated LogEntry entries = 5;
+    uint64 leader_commit = 6;
+}
+message AppendEntriesResp { bool success = 1; uint64 term = 2; }
+
+message InstallSnapshotReq {
+    uint64 term = 1;
+    string leader_id = 2;
+    uint64 last_included_index = 3;
+    uint64 last_included_term = 4;
+    bytes data = 5;
+}
+message InstallSnapshotResp { uint64 term = 1; }
+
+message PutRequest { string key = 1; string value = 2; }
+message PutResponse { bool success = 1; string leader_hint = 2; }
+message GetRequest { string key = 1; }
+message GetResponse { string value = 1; bool found = 2; string leader_hint = 3; }
+EOF

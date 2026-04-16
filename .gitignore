@@ -1,0 +1,13 @@
+# Build directory
+build/
+# Generated proto files (can be regenerated)
+generated/
+# Persistent state files
+raft_state_*.bin
+snapshot_*.data
+# macOS junk
+.DS_Store
+# IDE files
+.vscode/
+.idea/
+*.swp
